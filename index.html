@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no" />
+<title>签到打卡</title>
+<meta name="theme-color" content="#070b14" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="签到打卡" />
+<meta name="description" content="每日两次签到打卡，记录你的坚持" />
+<link rel="icon" href="icon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="icon.svg" />
+<link rel="manifest" href="manifest.json" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- background layers -->
+<div class="bg" aria-hidden="true">
+  <div class="bg-grid"></div>
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+  <div class="bg-orb orb-3"></div>
+  <div class="bg-vignette"></div>
+</div>
+
+<!-- boot / loading -->
+<div id="boot" class="boot">
+  <div class="spinner"></div>
+</div>
+
+<!-- ============ LOGIN VIEW ============ -->
+<main id="view-login" class="view">
+  <div class="login-wrap">
+    <div class="login-logo">
+      <svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true">
+        <path d="M4 12.5l5 5L20 6.5" fill="none" stroke="currentColor" stroke-width="2.4"
+              stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <h1 class="login-title">签到打卡</h1>
+    <p class="login-sub">登录后数据云端同步，换设备也能看</p>
+
+    <form id="login-form" class="login-form" autocomplete="on">
+      <label class="field">
+        <input id="login-email" type="email" inputmode="email" placeholder="邮箱" autocomplete="username" required />
+      </label>
+      <label class="field">
+        <input id="login-password" type="password" placeholder="密码" autocomplete="current-password" required />
+      </label>
+      <button type="submit" id="login-submit" class="btn-primary">登 录</button>
+      <p class="form-msg error" id="login-error"></p>
+      <p class="login-switch">还没有账号？<a href="#" id="switch-to-register">注册一个</a></p>
+    </form>
+
+    <form id="register-form" class="login-form" autocomplete="on" hidden>
+      <label class="field">
+        <input id="register-email" type="email" inputmode="email" placeholder="邮箱" autocomplete="username" required />
+      </label>
+      <label class="field">
+        <input id="register-password" type="password" placeholder="设置密码（至少 6 位）" autocomplete="new-password" required />
+      </label>
+      <button type="submit" id="register-submit" class="btn-primary">注 册</button>
+      <p class="form-msg error" id="register-error"></p>
+      <p class="form-msg ok" id="register-success"></p>
+      <p class="login-switch">已有账号？<a href="#" id="switch-to-login">去登录</a></p>
+    </form>
+  </div>
+</main>
+
+<!-- ============ CHECK-IN VIEW ============ -->
+<main id="view-checkin" class="view">
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-mark">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <path d="M4 12.5l5 5L20 6.5" fill="none" stroke="currentColor" stroke-width="2.4"
+                stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </span>
+      <span class="brand-text">签到打卡</span>
+    </div>
+    <button id="btn-calendar" class="icon-btn" aria-label="查看本月打卡情况">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+        <rect x="3" y="4.5" width="18" height="16" rx="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/>
+        <path d="M3 9.5h18M8 3v3M16 3v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+    </button>
+  </header>
+
+  <section class="hero">
+    <div class="date-block">
+      <div id="weekday" class="weekday">星期一</div>
+      <div id="full-date" class="full-date">2026年10月5日</div>
+    </div>
+
+    <div class="ring-wrap">
+      <svg class="ring" viewBox="0 0 200 200" aria-hidden="true">
+        <defs>
+          <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#38bdf8"/>
+            <stop offset="55%" stop-color="#818cf8"/>
+            <stop offset="100%" stop-color="#34d399"/>
+          </linearGradient>
+        </defs>
+        <circle class="ring-track" cx="100" cy="100" r="86"/>
+        <circle id="ring-progress" class="ring-progress" cx="100" cy="100" r="86"/>
+      </svg>
+      <button id="checkin-btn" class="checkin-btn" aria-label="打卡">
+        <span class="btn-glow" aria-hidden="true"></span>
+        <span class="btn-inner">
+          <span id="btn-label" class="btn-label">打卡</span>
+          <span id="btn-sub" class="btn-sub">点击签到</span>
+        </span>
+      </button>
+    </div>
+
+    <p id="status-text" class="status-text">今天还未打卡</p>
+    <p id="sub-text" class="sub-text">完成两次打卡即可点亮今日</p>
+
+    <div class="progress-steps" aria-hidden="true">
+      <div class="step" id="step-1"><span class="step-dot"></span></div>
+      <div class="step-line" id="step-line"><i></i></div>
+      <div class="step" id="step-2"><span class="step-dot"></span></div>
+    </div>
+
+    <div class="time-cards">
+      <div class="time-card" id="card-1">
+        <div class="tc-head"><span class="tc-index">01</span><span class="tc-name">第一次打卡</span></div>
+        <div class="tc-time" id="time-1">--:--</div>
+      </div>
+      <div class="time-card" id="card-2">
+        <div class="tc-head"><span class="tc-index">02</span><span class="tc-name">第二次打卡</span></div>
+        <div class="tc-time" id="time-2">--:--</div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="app-footer"><span id="user-email"></span></footer>
+</main>
+
+<!-- ============ CALENDAR VIEW ============ -->
+<main id="view-calendar" class="view">
+  <header class="app-header">
+    <button id="btn-back" class="icon-btn" aria-label="返回打卡页">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+        <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+    <div class="header-title">打卡日历</div>
+    <button id="btn-logout" class="icon-btn" aria-label="退出登录">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+        <path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M10 12H4m0 0l3-3m-3 3l3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </header>
+
+  <section class="calendar">
+    <div class="cal-controls">
+      <button id="prev-month" class="nav-btn" aria-label="上个月">
+        <svg viewBox="0 0 24 24" width="18" height="18"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="month-label">
+        <span id="month-label">2026年10月</span>
+        <button id="btn-today" class="today-chip">回到本月</button>
+      </div>
+      <button id="next-month" class="nav-btn" aria-label="下个月">
+        <svg viewBox="0 0 24 24" width="18" height="18"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+
+    <div class="cal-weekdays">
+      <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
+    </div>
+    <div id="cal-grid" class="cal-grid"></div>
+
+    <div class="cal-legend">
+      <span class="lg"><i class="dot dot-done"></i>打卡成功</span>
+      <span class="lg"><i class="dot dot-none"></i>未打卡</span>
+    </div>
+
+    <div class="cal-stats">
+      <div class="stat">
+        <div class="stat-num" id="stat-done">0</div>
+        <div class="stat-cap">本月完成天数</div>
+      </div>
+      <div class="stat stat-progress">
+        <div class="stat-num"><span id="stat-prog">0</span><small>/20</small></div>
+        <div class="stat-cap">本月打卡进度</div>
+        <div class="bar"><i id="stat-bar"></i></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- day detail sheet -->
+<div id="detail-sheet" class="sheet" aria-hidden="true">
+  <div class="sheet-backdrop" data-close></div>
+  <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheet-date">
+    <div class="sheet-handle"></div>
+    <div class="sheet-date" id="sheet-date">2026年10月5日</div>
+    <div class="sheet-badge" id="sheet-badge">未打卡</div>
+    <div class="sheet-rows">
+      <div class="sheet-row"><span>第一次打卡</span><b id="sheet-t1">--:--</b></div>
+      <div class="sheet-row"><span>第二次打卡</span><b id="sheet-t2">--:--</b></div>
+    </div>
+    <button class="sheet-close" data-close>关闭</button>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="js/supabase.min.js"></script>
+<script src="js/api.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
