@@ -89,5 +89,15 @@ const signApi = {
     const { error } = await sb.from('sign_records')
       .upsert(row, { onConflict: 'user_id,check_date' });
     if (error) throw error;
+  },
+
+  // 删除某天记录
+  async remove(dateKey) {
+    const sb = getSupabase();
+    const user = await getCurrentUser();
+    if (!user) throw new Error('未登录');
+    const { error } = await sb.from('sign_records')
+      .delete().eq('user_id', user.id).eq('check_date', dateKey);
+    if (error) throw error;
   }
 };

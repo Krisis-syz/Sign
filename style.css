@@ -234,8 +234,16 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 .sheet-row{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-radius:14px;
   background:var(--glass);border:1px solid var(--line);font-size:14px;color:var(--muted);}
 .sheet-row b{font-size:17px;color:#eaf1ff;font-variant-numeric:tabular-nums;}
-.sheet-close{width:100%;margin-top:18px;padding:14px;border-radius:15px;font-size:15px;font-weight:700;
+.sheet-close{width:100%;margin-top:14px;padding:14px;border-radius:15px;font-size:15px;font-weight:700;
   background:var(--glass-2);border:1px solid var(--line);color:var(--text);}
+.sheet-action{width:100%;margin-top:16px;padding:14px;border-radius:15px;font-size:15px;font-weight:700;
+  background:var(--glass-2);border:1px solid var(--line);color:var(--text);
+  transition:transform .15s,opacity .2s;letter-spacing:.5px;}
+.sheet-action:active{transform:scale(.98);}
+.sheet-action:disabled{opacity:.6;}
+.sheet-action.primary{background:linear-gradient(135deg,rgba(56,189,248,.92),rgba(129,140,248,.92));
+  color:#04121f;border-color:transparent;box-shadow:0 12px 28px rgba(56,189,248,.32);}
+.sheet-action.ghost{background:transparent;color:var(--muted);font-weight:600;}
 
 /* ============ toast ============ */
 .toast{position:fixed;left:50%;bottom:calc(40px + var(--safe-bottom));transform:translate(-50%,20px);

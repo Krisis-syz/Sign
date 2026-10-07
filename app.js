@@ -50,7 +50,8 @@
     monthLabel: $('month-label'), btnToday: $('btn-today'), grid: $('cal-grid'),
     statDone: $('stat-done'), statProg: $('stat-prog'), statBar: $('stat-bar'),
     sheet: $('detail-sheet'), sheetDate: $('sheet-date'), sheetBadge: $('sheet-badge'),
-    sheetT1: $('sheet-t1'), sheetT2: $('sheet-t2')
+    sheetT1: $('sheet-t1'), sheetT2: $('sheet-t2'),
+    sheetMakeup: $('sheet-makeup'), sheetClear: $('sheet-clear')
   };
 
   /* ---------- toast ---------- */
@@ -239,8 +240,11 @@
   }
 
   /* ---------- day detail ---------- */
+  var detailKey = null;
   function openDetail(key) {
-    var st = dayState(records[key] || [], new Date());
+    detailKey = key;
+    var rec = records[key] || [];
+    var st = dayState(rec, new Date());
     var parts = key.split('-');
     el.sheetDate.textContent = parts[0] + '年' + parseInt(parts[1], 10) + '月' + parseInt(parts[2], 10) + '日';
     el.sheetT1.textContent = st.t1 ? fmtTime(st.t1) : '--:--';
@@ -248,10 +252,58 @@
     var badgeCls = 'sheet-badge', text = '未打卡';
     if (st.state === 'done') { badgeCls += ' done'; text = '打卡成功'; }
     el.sheetBadge.className = badgeCls; el.sheetBadge.textContent = text;
+
+    // 过往日期才可补签；已有记录（且非今天）才可清除
+    var isPast = key < todayKey();
+    el.sheetMakeup.hidden = !(isPast && st.state !== 'done');
+    el.sheetClear.hidden = !(isPast && rec.length > 0);
+
     el.sheet.classList.add('open'); el.sheet.setAttribute('aria-hidden', 'false');
   }
   function closeDetail() {
     el.sheet.classList.remove('open'); el.sheet.setAttribute('aria-hidden', 'true');
+  }
+
+  // 补签：为过往某天写入一组有效的两次打卡（09:18 / 14:00）
+  async function doMakeup() {
+    if (!detailKey || busy) return;
+    var key = detailKey;
+    busy = true; el.sheetMakeup.disabled = true;
+    try {
+      var p = key.split('-').map(Number);
+      var t1 = new Date(p[0], p[1] - 1, p[2], 9, 18, 0);
+      var t2 = new Date(p[0], p[1] - 1, p[2], 14, 0, 0);
+      await signApi.save(key, { first_at: t1.toISOString(), second_at: t2.toISOString() });
+      records[key] = [t1.getTime(), t2.getTime()];
+      closeDetail();
+      renderCalendar();
+      toast('已为 ' + p[1] + '月' + p[2] + '日 补签');
+      buzz(20);
+    } catch (e) {
+      console.error(e);
+      toast('补签失败：' + friendlyError(e), true);
+    } finally {
+      busy = false; el.sheetMakeup.disabled = false;
+    }
+  }
+
+  // 清除某天记录（用于撤销补签或修正误操作）
+  async function doClear() {
+    if (!detailKey || busy) return;
+    var key = detailKey;
+    busy = true; el.sheetClear.disabled = true;
+    try {
+      await signApi.remove(key);
+      delete records[key];
+      closeDetail();
+      renderCalendar();
+      toast('已清除该日记录');
+    } catch (e) {
+      console.error(e);
+      toast('清除失败：' + friendlyError(e), true);
+    } finally {
+      busy = false; el.sheetClear.disabled = false;
+    }
   }
 
   /* ---------- navigation ---------- */
@@ -374,6 +426,8 @@
     var cell = e.target.closest('.cal-cell');
     if (cell && cell.dataset.key) openDetail(cell.dataset.key);
   });
+  el.sheetMakeup.addEventListener('click', doMakeup);
+  el.sheetClear.addEventListener('click', doClear);
   el.sheet.addEventListener('click', function (e) { if (e.target.hasAttribute('data-close')) closeDetail(); });
 
   // 每秒刷新：等待第二次卡时走倒计时；状态变化（如跨天）时重绘
