@@ -101,3 +101,35 @@ const signApi = {
     if (error) throw error;
   }
 };
+
+// ============ 健身打卡数据 ============
+const fitnessApi = {
+  // 读取全部打卡日期
+  async getAll() {
+    const sb = getSupabase();
+    const user = await getCurrentUser();
+    if (!user) throw new Error('未登录');
+    const { data, error } = await sb.from('fitness_records')
+      .select('check_date').eq('user_id', user.id);
+    if (error) throw error;
+    return (data || []).map(r => r.check_date);
+  },
+
+  async add(dateKey) {
+    const sb = getSupabase();
+    const user = await getCurrentUser();
+    if (!user) throw new Error('未登录');
+    const { error } = await sb.from('fitness_records')
+      .upsert({ user_id: user.id, check_date: dateKey }, { onConflict: 'user_id,check_date' });
+    if (error) throw error;
+  },
+
+  async remove(dateKey) {
+    const sb = getSupabase();
+    const user = await getCurrentUser();
+    if (!user) throw new Error('未登录');
+    const { error } = await sb.from('fitness_records')
+      .delete().eq('user_id', user.id).eq('check_date', dateKey);
+    if (error) throw error;
+  }
+};

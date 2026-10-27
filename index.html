@@ -73,7 +73,7 @@
 <!-- ============ CHECK-IN VIEW ============ -->
 <main id="view-checkin" class="view">
   <header class="app-header">
-    <div class="brand">
+    <button class="brand" id="brand-home" aria-label="切换到健身打卡" title="切换到健身打卡">
       <span class="brand-mark">
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
           <path d="M4 12.5l5 5L20 6.5" fill="none" stroke="currentColor" stroke-width="2.4"
@@ -81,7 +81,11 @@
         </svg>
       </span>
       <span class="brand-text">签到打卡</span>
-    </div>
+      <svg class="brand-arrow" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true">
+        <path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2"
+              stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
     <button id="btn-calendar" class="icon-btn" aria-label="查看本月打卡情况">
       <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
         <rect x="3" y="4.5" width="18" height="16" rx="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/>
@@ -197,6 +201,60 @@
   </section>
 </main>
 
+<!-- ============ FITNESS VIEW ============ -->
+<main id="view-fitness" class="view">
+  <header class="app-header">
+    <button id="btn-fitness-back" class="icon-btn" aria-label="返回签到打卡">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+        <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+    <div class="header-title">健身打卡</div>
+    <div class="icon-btn ghost" aria-hidden="true"></div>
+  </header>
+
+  <section class="calendar fitness-cal">
+    <div class="cal-controls">
+      <button id="fit-prev" class="nav-btn" aria-label="上个月">
+        <svg viewBox="0 0 24 24" width="18" height="18"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="month-label">
+        <span id="fit-month-label">2026年10月</span>
+        <button id="fit-today" class="today-chip">回到本月</button>
+      </div>
+      <button id="fit-next" class="nav-btn" aria-label="下个月">
+        <svg viewBox="0 0 24 24" width="18" height="18"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+
+    <div class="cal-weekdays">
+      <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
+    </div>
+    <div id="fit-grid" class="cal-grid"></div>
+
+    <div class="cal-legend">
+      <span class="lg"><i class="dot dot-done"></i>已打卡</span>
+      <span class="lg"><i class="dot dot-none"></i>未打卡</span>
+    </div>
+
+    <div class="fit-stats">
+      <div class="stat">
+        <div class="stat-num" id="fit-month-count">0</div>
+        <div class="stat-cap" id="fit-month-cap">本月打卡次数</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num" id="fit-total-count">0</div>
+        <div class="stat-cap">总打卡次数</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num" id="fit-avg">—</div>
+        <div class="stat-cap">平均每次价格</div>
+      </div>
+    </div>
+  </section>
+</main>
+
 <!-- day detail sheet -->
 <div id="detail-sheet" class="sheet" aria-hidden="true">
   <div class="sheet-backdrop" data-close></div>
@@ -211,6 +269,18 @@
     <button id="sheet-makeup" class="sheet-action primary" hidden>补签这一天</button>
     <button id="sheet-clear" class="sheet-action ghost" hidden>清除该日记录</button>
     <button class="sheet-close" data-close>关闭</button>
+  </div>
+</div>
+
+<!-- fitness confirm sheet -->
+<div id="fit-sheet" class="sheet" aria-hidden="true">
+  <div class="sheet-backdrop" data-fitclose></div>
+  <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="fit-sheet-date">
+    <div class="sheet-handle"></div>
+    <div class="sheet-date" id="fit-sheet-date">2026年10月5日</div>
+    <div class="sheet-badge" id="fit-sheet-badge">未打卡</div>
+    <button id="fit-sheet-action" class="sheet-action primary">打卡</button>
+    <button class="sheet-close" data-fitclose>取消</button>
   </div>
 </div>
 

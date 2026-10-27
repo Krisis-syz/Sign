@@ -51,7 +51,12 @@
     statDone: $('stat-done'), statProg: $('stat-prog'), statBar: $('stat-bar'),
     sheet: $('detail-sheet'), sheetDate: $('sheet-date'), sheetBadge: $('sheet-badge'),
     sheetT1: $('sheet-t1'), sheetT2: $('sheet-t2'),
-    sheetMakeup: $('sheet-makeup'), sheetClear: $('sheet-clear')
+    sheetMakeup: $('sheet-makeup'), sheetClear: $('sheet-clear'),
+    fitMonthLabel: $('fit-month-label'), fitGrid: $('fit-grid'),
+    fitMonthCount: $('fit-month-count'), fitMonthCap: $('fit-month-cap'),
+    fitTotalCount: $('fit-total-count'), fitAvg: $('fit-avg'),
+    fitSheet: $('fit-sheet'), fitSheetDate: $('fit-sheet-date'),
+    fitSheetBadge: $('fit-sheet-badge'), fitSheetAction: $('fit-sheet-action')
   };
 
   /* ---------- toast ---------- */
@@ -66,7 +71,7 @@
 
   /* ---------- views / boot ---------- */
   function showView(name) {
-    ['login', 'checkin', 'calendar'].forEach(function (v) {
+    ['login', 'checkin', 'calendar', 'fitness'].forEach(function (v) {
       var node = $('view-' + v);
       if (node) node.classList.toggle('is-active', v === name);
     });
@@ -317,6 +322,109 @@
     renderMain();
   }
 
+  /* ---------- fitness（健身打卡）---------- */
+  var FITNESS_PRICE = 1098;   // 健身卡总价
+  var fitDates = null;        // { 'YYYY-MM-DD': true }，null 表示未加载
+  var fitView = new Date(); fitView.setDate(1);
+  var fitBusy = false;
+
+  async function loadFitness(force) {
+    if (fitDates && !force) return;
+    var keys = await fitnessApi.getAll();
+    fitDates = {};
+    keys.forEach(function (k) { fitDates[k] = true; });
+  }
+
+  function fmtShort(key) {
+    var p = key.split('-');
+    return parseInt(p[1], 10) + '月' + parseInt(p[2], 10) + '日';
+  }
+
+  async function openFitness() {
+    showView('fitness');
+    try { await loadFitness(); }
+    catch (e) { console.error(e); toast('读取健身数据失败：' + friendlyError(e), true); }
+    renderFitness();
+  }
+
+  function renderFitness() {
+    var dates = fitDates || {};
+    var y = fitView.getFullYear(), m = fitView.getMonth();
+    el.fitMonthLabel.textContent = y + '年' + (m + 1) + '月';
+
+    var firstDay = new Date(y, m, 1).getDay();
+    var daysInMonth = new Date(y, m + 1, 0).getDate();
+    var now = new Date();
+    var todayK = todayKey();
+    var prefix = y + '-' + pad(m + 1);
+
+    $('fit-today').classList.toggle('hidden', y === now.getFullYear() && m === now.getMonth());
+
+    var html = '';
+    for (var i = 0; i < firstDay; i++) html += '<div class="cal-cell empty"></div>';
+
+    var monthCount = 0;
+    for (var d = 1; d <= daysInMonth; d++) {
+      var key = prefix + '-' + pad(d);
+      var on = !!dates[key];
+      var cls = 'cal-cell fit-cell';
+      var mark = '';
+      if (on) { cls += ' fit-on'; mark = '<i class="fitcheck">✓</i>'; monthCount++; }
+      if (key === todayK) cls += ' today';
+      html += '<div class="' + cls + '" data-fitkey="' + key + '">' + d + mark + '</div>';
+    }
+    el.fitGrid.innerHTML = html;
+
+    var total = Object.keys(dates).length;
+    el.fitMonthCount.textContent = String(monthCount);
+    el.fitMonthCap.textContent = (y === now.getFullYear() && m === now.getMonth()) ? '本月打卡次数' : '该月打卡次数';
+    el.fitTotalCount.textContent = String(total);
+    el.fitAvg.textContent = total > 0 ? '¥' + (FITNESS_PRICE / total).toFixed(2) : '—';
+  }
+
+  async function toggleFitness(key) {
+    if (fitBusy || !fitDates) return;
+    fitBusy = true;
+    var had = !!fitDates[key];
+    try {
+      if (had) { await fitnessApi.remove(key); delete fitDates[key]; }
+      else { await fitnessApi.add(key); fitDates[key] = true; }
+      renderFitness();
+      toast(had ? '已取消 ' + fmtShort(key) + ' 的打卡' : '已打卡 ' + fmtShort(key));
+      buzz(had ? 15 : 20);
+    } catch (e) {
+      console.error(e);
+      toast('操作失败：' + friendlyError(e), true);
+    } finally {
+      fitBusy = false;
+    }
+  }
+
+  // 两步确认：先点日期弹出选项，再点选项才执行
+  var fitDetailKey = null;
+  function openFitSheet(key) {
+    fitDetailKey = key;
+    var on = !!(fitDates && fitDates[key]);
+    var p = key.split('-');
+    el.fitSheetDate.textContent = p[0] + '年' + parseInt(p[1], 10) + '月' + parseInt(p[2], 10) + '日';
+    el.fitSheetBadge.className = 'sheet-badge' + (on ? ' done' : '');
+    el.fitSheetBadge.textContent = on ? '已打卡' : '未打卡';
+    el.fitSheetAction.textContent = on ? '取消打卡' : '打卡';
+    el.fitSheetAction.className = 'sheet-action ' + (on ? 'danger' : 'primary');
+    el.fitSheet.classList.add('open');
+    el.fitSheet.setAttribute('aria-hidden', 'false');
+  }
+  function closeFitSheet() {
+    el.fitSheet.classList.remove('open');
+    el.fitSheet.setAttribute('aria-hidden', 'true');
+  }
+  async function doFitAction() {
+    if (!fitDetailKey || fitBusy) return;
+    var key = fitDetailKey;
+    await toggleFitness(key);
+    closeFitSheet();
+  }
+
   /* ---------- seed（可选，一次性补录历史数据）---------- */
   // 用法：登录后打开 ?seed=2026-10-03,2026-10-04,2026-10-05
   async function maybeSeed() {
@@ -411,13 +519,27 @@
   $('btn-logout').addEventListener('click', async function () {
     try { await signOut(); } catch (e) {}
     currentUser = null; records = {}; loadedMonths = {};
+    fitDates = null; fitView = new Date(); fitView.setDate(1);
     showView('login');
   });
 
   /* ---------- wire up ---------- */
   el.btn.addEventListener('click', doCheckIn);
+  $('brand-home').addEventListener('click', openFitness);
   $('btn-calendar').addEventListener('click', openCalendar);
   $('btn-back').addEventListener('click', backToCheckin);
+  $('btn-fitness-back').addEventListener('click', backToCheckin);
+  $('fit-prev').addEventListener('click', function () { fitView.setMonth(fitView.getMonth() - 1); renderFitness(); });
+  $('fit-next').addEventListener('click', function () { fitView.setMonth(fitView.getMonth() + 1); renderFitness(); });
+  $('fit-today').addEventListener('click', function () { fitView = new Date(); fitView.setDate(1); renderFitness(); });
+  el.fitGrid.addEventListener('click', function (e) {
+    var cell = e.target.closest('.fit-cell');
+    if (cell && cell.dataset.fitkey) openFitSheet(cell.dataset.fitkey);
+  });
+  el.fitSheetAction.addEventListener('click', doFitAction);
+  el.fitSheet.addEventListener('click', function (e) {
+    if (e.target.hasAttribute('data-fitclose')) closeFitSheet();
+  });
   $('prev-month').addEventListener('click', function () { view.setMonth(view.getMonth() - 1); refreshCalendar(); });
   $('next-month').addEventListener('click', function () { view.setMonth(view.getMonth() + 1); refreshCalendar(); });
   $('btn-today').addEventListener('click', function () { view = new Date(); view.setDate(1); refreshCalendar(); });
