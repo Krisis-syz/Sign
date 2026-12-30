@@ -2,7 +2,7 @@ const journalApi = (() => {
   const table = { tennis: 'tennis_records', weight: 'weight_records' };
   const localKey = (page, userId) => 'daily-records:' + page + ':' + userId;
 
-  async function load(page, userId, year) {
+  async function load(page, userId) {
     const tennis = page === 'tennis';
     const records = [];
     const name = localKey(page, userId);
@@ -14,7 +14,7 @@ const journalApi = (() => {
       });
       if (error) {
         if (!['PGRST205', '42P01'].includes(error.code)) throw error;
-        return { local: true, records: pending.filter(row => row.check_date.startsWith(year + '-')) };
+        return { local: true, records: pending };
       }
       if (localStorage.getItem(name) === JSON.stringify(pending)) localStorage.removeItem(name);
     }
@@ -22,14 +22,13 @@ const journalApi = (() => {
       let query = getSupabase().from(table[page])
         .select(tennis ? 'id,check_date,duration_minutes' : 'check_date,weight_kg')
         .eq('user_id', userId)
-        .gte('check_date', year + '-01-01').lt('check_date', (year + 1) + '-01-01')
         .order('check_date');
       if (tennis) query = query.order('id');
       const { data, error } = await query.range(offset, offset + batch - 1);
       if (error) {
         if (!['PGRST205', '42P01'].includes(error.code)) throw error;
         const local = JSON.parse(localStorage.getItem(name) || '[]');
-        return { local: true, records: local.filter(row => row.check_date.startsWith(year + '-')) };
+        return { local: true, records: local };
       }
       records.push(...data);
       if (data.length < batch) break;

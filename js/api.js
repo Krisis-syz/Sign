@@ -109,10 +109,16 @@ const fitnessApi = {
     const sb = getSupabase();
     const user = await getCurrentUser();
     if (!user) throw new Error('未登录');
-    const { data, error } = await sb.from('fitness_records')
-      .select('check_date').eq('user_id', user.id);
-    if (error) throw error;
-    return (data || []).map(r => r.check_date);
+    const dates = [];
+    const batch = 500;
+    for (let offset = 0; ; offset += batch) {
+      const { data, error } = await sb.from('fitness_records')
+        .select('check_date').eq('user_id', user.id)
+        .order('check_date').range(offset, offset + batch - 1);
+      if (error) throw error;
+      dates.push(...data.map(row => row.check_date));
+      if (data.length < batch) return dates;
+    }
   },
 
   async add(dateKey) {

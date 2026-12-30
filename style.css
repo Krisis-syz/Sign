@@ -13,6 +13,58 @@
   font-variant-numeric: tabular-nums;
   -webkit-text-size-adjust: 100%;
 }
+
+#overview { padding: 16px var(--pad); }
+#overview h2 { font-size: 17px; }
+#summary-month, #weighed-at, #recent svg, .activities small { color: var(--muted); font-size: 12px; }
+.activities { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); margin: 16px 0; }
+.activities button { flex-direction: column; gap: 3px; }
+.activities button + button { border-left: 1px solid var(--line); }
+.activities span { display: flex; align-items: center; gap: 5px; font-size: 14px; font-weight: 600; }
+.activities svg { width: 17px; height: 17px; color: var(--green); }
+.activities button:nth-child(2) svg { color: #ac6116; }
+.activities button:nth-child(3) svg { color: #00818c; }
+.activities strong { margin: 0; font-size: clamp(17px,5vw,22px); }
+#recent { width: 100%; display: block; padding: 12px 14px; background: #eaf7f1; border-radius: 16px; text-align: left; }
+#recent svg, #set-target svg { width: 15px; }
+#weighed-at { margin-left: auto; margin-right: 5px; }
+.weight-line { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 5px; }
+.weight-line strong { margin: 0; font-size: clamp(20px,6vw,26px); }
+.weight-line > span { display: grid; font-size: 13px; color: var(--green); }
+#set-target { width: 100%; margin: 15px 0 -10px; border-top: 1px solid var(--line); padding-top: 8px; font-size: 14px; }
+#set-target b { margin-left: auto; color: var(--green); }
+#trend { background: linear-gradient(155deg,#006f71,#008783 70%,#007c79); color: white; padding: 12px clamp(12px,4vw,22px) 18px; }
+#trend-heading { font-size: 18px; }
+#share-trend { width: 44px; margin-right: -9px; }
+#share-trend:disabled { visibility: hidden; }
+#periods { display: grid; grid-template-columns: repeat(4,1fr); border: 1px solid #ffffff91; border-radius: 11px; overflow: hidden; margin: 6px 0 4px; }
+#periods button { font-size: 14px; }
+#periods button + button { border-left: 1px solid #ffffff75; }
+#periods [aria-pressed=true] { background: #e0faf5; color: #006a67; font-weight: bold; }
+#trend-meta { font-size: 13px; color: #edfffc; }
+#trend-period, #point, #share-status { color: #ecfffc; font-size: 12px; }
+#dates-form { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; margin-bottom: 12px; }
+#dates-form label { margin: 0; font-size: 13px; }
+#dates-form input { color: var(--ink); min-width: 0; padding: 6px; height: 44px; width: 100%; appearance: none; font-size: 14px; }
+#dates-form button, #range-error { grid-column: 1 / -1; }
+#dates-form button { border-radius: 10px; border: 1px solid #c5fff5; }
+#plot { width: 100%; display: block; height: 184px; margin-top: 10px; touch-action: pan-y; }
+[data-screen="weight"] #plot { height: clamp(200px,58vw,290px); }
+#point { text-align: center; margin: 6px 0; }
+#plot-empty { padding: 28px 0; text-align: center; font-size: 14px; }
+#trend-summary { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); text-align: center; background: #ffffff21; border-radius: 14px; margin-top: 12px; padding: 12px 0; font-size: 12px; }
+#trend-summary strong { margin: 0 0 4px; font-size: clamp(16px,4.6vw,21px); }
+@media (max-width: 360px) {
+  #recent { padding: 10px; }
+  .weight-line > span { font-size: 12px; }
+  #trend-summary strong { font-size: 14px; }
+}
+@media (min-width: 761px) {
+  .app { overflow: clip; }
+  .app[data-screen] header { position: sticky; top: 0; align-self: start; height: min(100%,100svh); }
+  nav { position: sticky; bottom: 0; }
+  main { min-width: 0; }
+}
 * { box-sizing: border-box; }
 [hidden], p:empty { display: none !important; }
 body, h1, h2, p { margin: 0; }
@@ -138,8 +190,6 @@ strong { display: block; font: 700 31px/1.2 Arial, sans-serif; margin-top: 6px; 
 #goal .row:first-child { min-height: 44px; }
 #goal h2 { font-size: 17px; }
 #goal svg { color: var(--green); width: 19px; }
-#view-month { font-size: 13px; gap: 1px; color: var(--green); }
-#view-month svg { width: 15px; }
 .goal-stats { align-items: baseline; color: var(--muted); font-size: 14px; }
 #count { display: inline-block; color: var(--green); margin: 3px 2px 0 0; }
 #remaining { font-size: 13px; }

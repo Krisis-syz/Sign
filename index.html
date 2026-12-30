@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -73,10 +73,21 @@
         <div id="grid"></div>
         <div class="legend"><span>今天</span><span id="legend-label">已完成</span><span id="date-hint">点日期查看详情</span></div>
       </section>
+      <section class="card" id="overview" hidden>
+        <div class="row"><h2>本月记录情况</h2><span id="summary-month"></span></div>
+        <div class="activities">
+          <button data-open="calendar"><span><svg><use href="#calendar"/></svg>补贴</span><strong id="home-sign"></strong><small id="home-progress"></small></button>
+          <button data-open="fitness"><span><svg><use href="#weight"/></svg>健身</span><strong id="home-fit"></strong><small>本月次数</small></button>
+          <button data-open="tennis"><span><svg><use href="#tennis-ball"/></svg>网球</span><strong id="home-tennis"></strong><small id="home-hours"></small></button>
+        </div>
+        <button data-open="weight" id="recent">
+          <span class="row"><b>最近体重</b><span id="weighed-at"></span><svg><use href="#next"/></svg></span>
+          <span class="weight-line"><strong id="last-weight"></strong><span><span id="to-target"></span><span id="to-previous"></span></span></span>
+        </button>
+      </section>
       <section class="card" id="goal" hidden>
         <div class="row">
           <h2><svg><use href="#flag"/></svg><span id="goal-title">本月目标</span></h2>
-          <button id="view-month">查看日历<svg><use href="#next"/></svg></button>
         </div>
         <div class="row goal-stats">
           <div><strong id="count">0</strong> / 20 天</div>
@@ -97,14 +108,45 @@
           <div><span id="metric-label-3"></span><strong id="metric-3"></strong></div>
           <div class="annual-hours"><span id="metric-label-4"></span><strong id="metric-4"></strong></div>
         </div>
+        <button id="set-target"><span>预期体重</span><b id="target-value"></b><svg><use href="#next"/></svg></button>
         <button class="primary" id="log-today"></button>
         <p id="storage-note" role="status" hidden></p>
+      </section>
+      <section id="trend" class="card" hidden aria-labelledby="trend-heading">
+        <div class="row">
+          <h2 id="trend-heading"></h2>
+          <button id="share-trend" aria-label="分享或保存趋势图">
+            <svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5M5 11H3v10h18V11h-2"/></svg>
+          </button>
+        </div>
+        <div id="periods" role="group" aria-label="体重趋势日期范围">
+          <button data-range="month">默认</button>
+          <button data-range="one">近一月</button>
+          <button data-range="three">近三月</button>
+          <button data-range="all">全部</button>
+        </div>
+        <div class="row" id="trend-meta">
+          <span id="trend-unit"></span>
+          <button id="filter-dates" aria-expanded="false" aria-controls="dates-form">日期筛选 ▾</button>
+        </div>
+        <form id="dates-form" hidden>
+          <label>开始日期<input id="from-date" type="date" required></label>
+          <label>结束日期<input id="to-date" type="date" required></label>
+          <button>应用日期</button>
+          <p role="alert" id="range-error"></p>
+        </form>
+        <p id="trend-period"></p>
+        <canvas id="plot" role="img"></canvas>
+        <p id="plot-empty" hidden></p>
+        <div id="point" aria-live="polite"></div>
+        <div id="trend-summary"></div>
+        <p id="share-status" role="status"></p>
       </section>
       <div id="error" class="card" hidden><span id="reason" role="alert"></span><button id="retry">重新加载</button></div>
     </main>
     <nav aria-label="主导航" hidden id="nav">
       <button data-page="today"><svg><use href="#check"/></svg>今日</button>
-      <button data-page="calendar"><svg><use href="#calendar"/></svg>日历</button>
+      <button data-page="calendar"><svg><use href="#calendar"/></svg>补贴</button>
       <button data-page="fitness"><svg><use href="#weight"/></svg>健身</button>
       <button data-page="tennis"><svg><use href="#tennis-ball"/></svg>网球</button>
       <button data-page="weight"><svg><use href="#scale"/></svg>体重</button>
@@ -122,8 +164,9 @@
   </dialog>
   <div id="toast" role="status" hidden></div>
   <script src="js/supabase.min.js"></script>
-  <script src="js/api.js?v=3"></script>
-  <script src="js/journal.js?v=3"></script>
-  <script src="app.js?v=5"></script>
+  <script src="js/api.js?v=4"></script>
+  <script src="js/journal.js?v=4"></script>
+  <script src="js/trends.js?v=1"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>
