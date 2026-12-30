@@ -18,6 +18,14 @@
   const records = new Map();
   const months = new Set();
   let fitness = null;
+  let journal = null;
+  const isJournal = () => page === 'tennis' || page === 'weight';
+  const headings = {
+    calendar: ['签到日历', '查看记录与月度进度'],
+    fitness: ['健身打卡', '记录每一次锻炼'],
+    tennis: ['网球打卡', '查看打球次数与时长'],
+    weight: ['体重记录', '记录每日体重 · 千克']
+  };
   let user = null;
   let page = 'login';
   let month = monthStart();
@@ -80,6 +88,91 @@
     byId('view-month').hidden = page !== 'today';
   }
 
+  function renderJournal(prefix, current) {
+    const tennis = page === 'tennis';
+    const rows = journal.records.filter(row => row.check_date.startsWith(prefix));
+    const period = current ? '本月' : '该月';
+    const metrics = [];
+    if (tennis) {
+      const timed = rows.filter(row => row.duration_minutes != null);
+      const minutes = timed.reduce((sum, row) => sum + row.duration_minutes, 0);
+      const yearLabel = prefix.slice(0, 4) === day.slice(0, 4) ? '本年次数' : prefix.slice(0, 4) + ' 年次数';
+      metrics.push([period + '次数', rows.length], [yearLabel, journal.records.length],
+        [period + '分钟', timed.length ? minutes : '—']);
+    } else {
+      rows.sort((left, right) => left.check_date.localeCompare(right.check_date));
+      const average = rows.reduce((sum, row) => sum + Number(row.weight_kg), 0) / rows.length;
+      metrics.push([period + '最新 kg', rows.length ? Number(rows[rows.length - 1].weight_kg) : '—'],
+        [period + '平均 kg', rows.length ? average.toFixed(2) : '—'], ['记录天数', rows.length]);
+    }
+    metrics.forEach(([label, value], index) => {
+      write('metric-label-' + (index + 1), label);
+      write('metric-' + (index + 1), value);
+    });
+    write('log-today', current ? tennis ? '记录今天的网球' : '记录今天的体重' : '回到本月');
+    byId('storage-note').hidden = !journal.local;
+    write('storage-note', '仅存此浏览器，清除网站数据会丢失记录。云端表启用后将自动同步。');
+  }
+
+  function changeRecord(key, value, existing, remove = false) {
+    perform(async () => {
+      const { row, matches } = await journalApi.change(page, user.id, journal.local, key, value, existing, remove);
+      journal.records = journal.records.filter(item => !matches(item));
+      if (!remove) journal.records.push(row);
+    }, remove ? '记录已删除' : journal.local ? '已保存到此浏览器' : '记录已保存');
+  }
+
+  function journalDetails(key) {
+    const rows = journal.records.filter(row => row.check_date === key);
+    if (!rows.length || page === 'weight') return editRecord(key, rows[0]);
+    const options = rows.map((row, index) => {
+      const duration = row.duration_minutes ? row.duration_minutes + ' 分钟' : '时长未填';
+      return ['第 ' + (index + 1) + ' 场 · ' + duration + '　编辑', 'session', () => editRecord(key, row)];
+    });
+    options.push(['再记一场', 'primary', () => editRecord(key)]);
+    openSheet(dateName(key), '已打球 ' + rows.length + ' 次', options);
+  }
+
+  function editRecord(key, existing) {
+    const tennis = page === 'tennis';
+    const title = dateName(key);
+    const options = [];
+    if (existing) {
+      options.push(['删除记录', 'danger', () => openSheet(title, tennis ? '确认删除这场网球记录吗？' : '确认删除当天的体重吗？', [
+        ['确认删除', 'danger', () => changeRecord(key, null, existing, true)],
+        ['取消', '', () => editRecord(key, existing)]
+      ])]);
+    }
+    openSheet(title, tennis ? '网球打卡' : '每日体重', options);
+    const form = byId('entry');
+    const input = byId('entry-value');
+    form.hidden = false;
+    write('entry-label', tennis ? '打球时长（分钟，选填）' : '体重（千克）');
+    input.inputMode = tennis ? 'numeric' : 'decimal';
+    input.placeholder = tennis ? '例如 90' : '例如 65.5';
+    input.value = (tennis ? existing?.duration_minutes : existing?.weight_kg) ?? '';
+    write('entry-save', existing ? '保存修改' : tennis ? '确认打卡' : '保存体重');
+    form.onsubmit = event => {
+      event.preventDefault();
+      const raw = input.value.trim().replace(',', '.');
+      const value = raw ? Number(raw) : null;
+      if (tennis && raw && (!/^\d+$/.test(raw) || value < 1 || value > 1440)) {
+        return write('dialog-error', '时长请填写 1 至 1440 的整数，或留空。');
+      }
+      if (!tennis && (!/^\d{1,3}(\.\d{1,2})?$/.test(raw) || value <= 0)) {
+        return write('dialog-error', '请填写大于 0 且小于 1000 的体重，最多两位小数。');
+      }
+      changeRecord(key, value, existing);
+    };
+    input.focus();
+  }
+
+  byId('log-today').onclick = () => {
+    if (day !== todayKey()) return refreshDay();
+    if (keyOf(month).slice(0, 7) !== day.slice(0, 7)) return show(page);
+    journalDetails(day);
+  };
+
   function renderDates() {
     const isFit = page === 'fitness';
     const year = month.getFullYear();
@@ -89,12 +182,20 @@
     const days = new Date(year, number + 1, 0).getDate();
     write('month', year + '年' + (number + 1) + '月');
     byId('current').hidden = isCurrent;
-    write('date-hint', isFit ? '点日期打卡或取消' : '点日期查看详情');
+    write('legend-label', isJournal() ? '已记录' : '已完成');
+    write('date-hint', ({ tennis: '点日期记录场次', weight: '点日期记录体重', fitness: '点日期打卡或取消' })[page] || '点日期查看详情');
+    const logged = new Map();
+    if (isJournal()) {
+      journal.records.forEach(row => {
+        const previous = logged.get(row.check_date) || 0;
+        logged.set(row.check_date, page === 'tennis' ? previous + 1 : Number(row.weight_kg));
+      });
+    }
     const cells = document.createDocumentFragment();
     let count = 0;
     for (let index = 1; index <= days; index++) {
       const key = prefix + pad(index);
-      const done = isFit ? fitness.has(key) : state(key).done;
+      const done = isJournal() ? logged.has(key) : isFit ? fitness.has(key) : state(key).done;
       const button = document.createElement('button');
       if (index === 1) button.style.gridColumnStart = month.getDay() + 1;
       if (done) {
@@ -106,9 +207,21 @@
       button.setAttribute('aria-label', dateName(key) + (done ? ' 已完成' : ' 未完成'));
       button.dataset.date = key;
       button.innerHTML = '<span>' + index + '</span>';
+      if (isJournal()) {
+        const value = logged.get(key);
+        const label = value ? value + (page === 'tennis' ? ' 场' : ' 千克') : '未记录';
+        button.setAttribute('aria-label', dateName(key) + ' ' + label);
+        if (value && page === 'weight') {
+          button.className = 'measurement';
+          const measurement = document.createElement('small');
+          measurement.textContent = value;
+          button.append(measurement);
+        }
+      }
       cells.appendChild(button);
     }
     byId('grid').replaceChildren(cells);
+    if (isJournal()) renderJournal(prefix, isCurrent);
     if (!isFit) return;
     write('month-caption', isCurrent ? '本月次数' : '该月次数');
     write('month-count', count);
@@ -121,12 +234,13 @@
     const isFit = page === 'fitness';
     byId('boot').hidden = true;
     byId('today').hidden = !isToday;
-    byId('goal').hidden = isFit;
+    byId('goal').hidden = isFit || isJournal();
+    byId('journal').hidden = !isJournal();
     byId('dates').hidden = isToday;
     byId('stats').hidden = !isFit;
     if (isToday) renderToday();
     else renderDates();
-    if (!isFit) renderGoal();
+    if (!isFit && !isJournal()) renderGoal();
   }
 
   async function show(target, selected = monthStart()) {
@@ -135,7 +249,7 @@
     page = target;
     month = selected;
     byId('app').dataset.screen = page;
-    for (const id of ['error', 'login', 'today', 'dates', 'goal', 'stats', 'boot']) byId(id).hidden = true;
+    for (const id of ['error', 'login', 'today', 'dates', 'goal', 'stats', 'journal', 'boot']) byId(id).hidden = true;
     byId('account').hidden = byId('nav').hidden = !user;
     tabs.forEach(tab => {
       if (tab.dataset.page === page) tab.setAttribute('aria-current', 'page');
@@ -144,18 +258,22 @@
     window.scrollTo(0, 0);
     if (!user) {
       byId('login').hidden = false;
-      write('heading', '签到打卡');
-      write('subtitle', '每日签到 · 健身记录');
+      write('heading', '每日记录');
+      write('subtitle', '签到 · 健身 · 网球 · 体重');
       return;
     }
     const now = new Date();
     const weekday = now.toLocaleDateString('zh-CN', { weekday: 'long' });
-    write('heading', page === 'today' ? (now.getMonth() + 1) + '月' + now.getDate() + '日' : page === 'fitness' ? '健身打卡' : '签到日历');
-    write('subtitle', page === 'today' ? now.getFullYear() + '年 · ' + weekday : page === 'fitness' ? '记录每一次锻炼' : '查看记录与月度进度');
+    write('heading', page === 'today' ? (now.getMonth() + 1) + '月' + now.getDate() + '日' : headings[page][0]);
+    write('subtitle', page === 'today' ? now.getFullYear() + '年 · ' + weekday : headings[page][1]);
     byId('boot').hidden = false;
     try {
       const prefix = keyOf(month).slice(0, 7);
-      if (page === 'fitness') {
+      if (isJournal()) {
+        const data = await journalApi.load(page, user.id, month.getFullYear());
+        if (version !== request) return;
+        journal = data;
+      } else if (page === 'fitness') {
         if (!fitness) {
           const keys = await fitnessApi.getAll();
           if (request !== version) return;
@@ -220,6 +338,9 @@
   };
 
   function openSheet(title, description, actions) {
+    byId('entry').hidden = true;
+    byId('entry').onsubmit = null;
+    byId('entry-value').value = '';
     write('dialog-title', title);
     write('description', description);
     write('dialog-error', '');
@@ -237,6 +358,7 @@
 
   function details(key) {
     const title = dateName(key);
+    if (isJournal()) return journalDetails(key);
     if (page === 'fitness') {
       const exists = fitness.has(key);
       const action = exists ? '取消打卡' : '打卡';
@@ -298,6 +420,7 @@
         user = null;
         records.clear();
         fitness = null;
+        journal = null;
         months.clear();
         byId('auth').reset();
         setRegister(false);

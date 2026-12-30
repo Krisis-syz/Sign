@@ -162,15 +162,15 @@ nav button { flex: 1; flex-direction: column; gap: 3px; min-height: 51px; color:
 nav svg { width: 25px; height: 25px; }
 nav button[aria-current] { color: var(--green); font-weight: 700; }
 nav button[aria-current] svg { background: var(--mint); width: 56px; height: 30px; border-radius: 24px; padding: 3px; }
-:is([data-screen="calendar"], [data-screen="fitness"]) header {
+:is([data-screen="calendar"], [data-screen="fitness"], [data-screen="tennis"], [data-screen="weight"]) header {
   height: calc(152px + var(--top));
   background-position: right bottom;
   background-repeat: no-repeat;
   background-image: linear-gradient(90deg,#bee5f6 3%,transparent 62%), url(landscape.svg);
   background-size: min(55%, 230px) 124px, min(55%, 230px) auto;
 }
-:is([data-screen="calendar"], [data-screen="fitness"]) #subtitle { display: none; }
-:is([data-screen="calendar"], [data-screen="fitness"]) h1 { font-size: 24px; }
+:is([data-screen="calendar"], [data-screen="fitness"], [data-screen="tennis"], [data-screen="weight"]) #subtitle { display: none; }
+:is([data-screen="calendar"], [data-screen="fitness"], [data-screen="tennis"], [data-screen="weight"]) h1 { font-size: 24px; }
 #dates { padding: 12px clamp(10px, 3.8vw, 20px) 15px; }
 .month { margin: 0 0 10px 5px; }
 .month h2 { font-size: 18px; margin-right: auto; }
@@ -191,6 +191,23 @@ nav button[aria-current] svg { background: var(--mint); width: 56px; height: 30p
 #stats { display: grid; grid-template-columns: 1fr 1fr 1.2fr; font-size: 13px; padding-inline: 10px; }
 #stats strong { font-size: clamp(20px, 5.6vw, 26px); color: var(--ink); }
 #stats p { grid-column: 1 / -1; font-size: 12px; margin-top: 16px; }
+.metrics { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; color: var(--muted); font-size: 13px; }
+.metrics strong { font-size: clamp(19px, 5.7vw, 26px); color: var(--ink); }
+.metrics div + div { border-left: 1px solid var(--line); }
+#log-today { margin-top: 18px; min-height: 48px; }
+#storage-note { font-size: 13px; color: #855111; margin-top: 12px; }
+#entry { margin-bottom: 10px; }
+#entry-value { font-size: 20px; }
+#options .session { padding: 10px 14px; background: var(--mint); border-radius: 12px; justify-content: space-between; color: var(--green); }
+#grid .measurement { display: flex; flex-direction: column; gap: 0; font-size: 14px; color: var(--green); }
+#grid .measurement span { font-weight: bold; width: 23px; }
+#grid small { font-size: 11px; font-weight: 600; margin-top: 3px; }
+#grid .measurement:not([aria-current]) span { background: var(--mint); }
+#grid .measurement[aria-current] span { background: var(--green); color: white; }
+[data-screen="weight"] #grid button { min-height: 49px; }
+[data-screen="weight"] .legend span:nth-child(2)::before { background: var(--mint); border: 1px solid var(--green); }
+nav button { min-width: 0; }
+nav button[aria-current] svg { max-width: 95%; }
 #retry { display: block; margin: 8px auto 0; }
 dialog {
   margin: auto auto 0;
