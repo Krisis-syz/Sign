@@ -98,7 +98,7 @@
       const minutes = timed.reduce((sum, row) => sum + row.duration_minutes, 0);
       const yearLabel = prefix.slice(0, 4) === day.slice(0, 4) ? '本年次数' : prefix.slice(0, 4) + ' 年次数';
       metrics.push([period + '次数', rows.length], [yearLabel, journal.records.length],
-        [period + '分钟', timed.length ? minutes : '—']);
+        [period + '小时', timed.length ? Number((minutes / 60).toFixed(2)) : '—']);
     } else {
       rows.sort((left, right) => left.check_date.localeCompare(right.check_date));
       const average = rows.reduce((sum, row) => sum + Number(row.weight_kg), 0) / rows.length;
