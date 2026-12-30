@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 420" fill="none">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#bee5f6"/><stop offset=".64" stop-color="#fff8da"/>
+    </linearGradient>
+    <linearGradient id="grass" x2=".6" y2="1">
+      <stop stop-color="#d4e881"/><stop offset="1" stop-color="#82bf73"/>
+    </linearGradient>
+    <linearGradient id="hill" x2=".85" y2=".5">
+      <stop stop-color="#6abc82"/><stop offset="1" stop-color="#218969"/>
+    </linearGradient>
+    <radialGradient id="light">
+      <stop stop-color="#fffac5"/><stop offset="1" stop-color="#fff8d2" stop-opacity="0"/>
+    </radialGradient>
+    <path id="pine" d="M-2 0v-15l-15 3 12-24-9 3 11-22-6 2 9-31 9 31-6-2 11 22-9-3 12 24-15-3V0Z"/>
+    <g id="group">
+      <use href="#pine" transform="translate(0 4) scale(.76)"/>
+      <use href="#pine" x="20"/>
+      <use href="#pine" transform="translate(39 2) scale(.6)"/>
+    </g>
+    <path id="cloud" fill="#fff" d="M0 0q7-17 32-16 18-41 58-30 19 5 28 28 35-1 43 18Z"/>
+    <g id="plants" stroke="#f6f6b6" stroke-width="3" stroke-linecap="round">
+      <path d="m0 0-5-8m12 7 2-12m3 12 5-7m18-4 3-4m6 4 1-3"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h780v420H0z"/>
+  <circle cx="582" cy="127" r="126" fill="url(#light)"/>
+  <circle cx="582" cy="127" r="52" fill="#ffcf66"/>
+  <g opacity=".84">
+    <use href="#cloud" x="627" y="126"/><use href="#cloud" x="-97" y="184"/>
+    <use href="#cloud" transform="translate(445 173) scale(.55)"/>
+  </g>
+  <g stroke="#337272" stroke-linecap="round" stroke-width="4">
+    <path d="M352 85q10 0 16 10 3-12 14-16M407 57q7-1 12 6 3-7 11-9M418 106q7-2 12 5 2-9 11-10"/>
+  </g>
+  <path fill="#add6ce" d="m0 226 127-46 80 28 65-16 45 14 68-26 30 9 42-19 52 28 46-13 90 31 135-66v270H0"/>
+  <path fill="#79b7ad" d="m0 181 100 26 51 2 92 22 60-22 104 34 85-36 59 10 109-48 24 8 96-38v281H0"/>
+  <path fill="#50978c" d="M0 192q90 16 198 50t246 26q68-31 140-39t196-52v243H0"/>
+  <path fill="#b0dfda" d="M0 262h499l-30 7h85l-22 11 51 21H0"/>
+  <path stroke="#fffae1" stroke-width="3" d="M267 271h83m20 0h22m-85 10h61"/>
+  <g fill="#287c68">
+    <use href="#group" transform="translate(659 236) scale(.68)"/>
+    <use href="#group" transform="translate(700 222) scale(1.08)"/>
+    <use href="#group" transform="translate(743 208) scale(1.25)"/>
+    <use href="#group" transform="translate(105 275) scale(.64)"/>
+    <use href="#group" transform="translate(150 279) scale(.52)"/>
+  </g>
+  <path fill="#84bf79" d="M0 245q89-2 178 26t332 42v107H0"/>
+  <path fill="url(#grass)" d="M780 193c-94 23-140 69-286 83S180 323 0 381v39h780"/>
+  <path fill="#fff1c1" d="M577 264c-245 34 63 36-43 67-77 23-127 28-131 89h-91c18-65 95-79 182-96 152-29-196-19 83-60"/>
+  <path fill="#fffcdb" d="M589 259v-34l23-21 23 21v30z"/>
+  <path fill="#e6a578" d="M635 225h40v19l-40 11z"/>
+  <path fill="#c85f40" d="m582 226 29-27h43l28 26h-50l-21-18-21 19"/>
+  <path fill="#285856" d="M605 258v-19h12v18M607 220h8v9h-8m38 5h9v9h-9"/>
+  <path fill="url(#hill)" d="M780 233c-83-2-120 47-187 74s-87 38-132 113h319"/>
+  <path fill="url(#hill)" d="M0 258c115 42 226 14 368 108l77 54H0"/>
+  <path fill="#287c5a" d="M0 298q232 50 301 122H0"/>
+  <g fill="#175e50">
+    <use href="#group" transform="translate(8 325) scale(1.8)"/>
+    <use href="#group" transform="translate(77 333) scale(1.08)"/>
+    <use href="#group" transform="translate(703 334) scale(1.5)"/>
+  </g>
+  <g stroke="#357852" stroke-width="6" stroke-linecap="round">
+    <path d="M137 319v-35m41 42v-34m40 45v-36m39 48v-36m-125-20q75 11 137 35"/>
+  </g>
+  <use href="#plants" x="281" y="337"/><use href="#plants" x="627" y="344"/>
+  <use href="#plants" x="34" y="366"/><use href="#plants" x="530" y="366"/>
+  <use href="#plants" transform="translate(409 311) scale(.55)"/>
+</svg>

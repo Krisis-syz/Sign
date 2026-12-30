@@ -1,13 +1,13 @@
 {
   "name": "签到打卡",
   "short_name": "打卡",
-  "description": "每日两次签到打卡，记录你的坚持",
+  "description": "每日签到、月度目标与健身记录",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#070b14",
-  "theme_color": "#070b14",
+  "background_color": "#dbf1f7",
+  "theme_color": "#dbf1f7",
   "lang": "zh-CN",
   "icons": [
     {
