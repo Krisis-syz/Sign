@@ -242,7 +242,7 @@ dialog[open] { animation: rise .2s ease-out; }
   .legend { gap: 10px; }
 }
 @media (max-height: 635px) and (max-width: 480px) {
-  [data-screen="today"] header { height: calc(150px + var(--top)); background-size: 68% 100%, 68% auto; background-position: right bottom; background-image: linear-gradient(90deg, #bee5f6 10%, transparent 64%), url(landscape.svg); }
+  [data-screen="today"] header { height: calc(150px + var(--top)); background-size: 68% 100%, 68% auto; background-repeat: no-repeat; background-position: right bottom; background-image: linear-gradient(90deg, #bee5f6 10%, transparent 64%), url(landscape.svg); }
   [data-screen="today"] .headline { margin-top: 0; }
   [data-screen="today"] h1 { font-size: 22px; }
   [data-screen="today"] #subtitle { margin-top: 1px; font-size: 12px; }
