@@ -88,17 +88,24 @@
     byId('view-month').hidden = page !== 'today';
   }
 
+  function tennisHours(sessions) {
+    const timed = sessions.filter(row => row.duration_minutes != null);
+    const minutes = timed.reduce((sum, row) => sum + row.duration_minutes, 0);
+    return timed.length ? Number((minutes / 60).toFixed(2)) : '—';
+  }
+
   function renderJournal(prefix, current) {
     const tennis = page === 'tennis';
     const rows = journal.records.filter(row => row.check_date.startsWith(prefix));
     const period = current ? '本月' : '该月';
     const metrics = [];
     if (tennis) {
-      const timed = rows.filter(row => row.duration_minutes != null);
-      const minutes = timed.reduce((sum, row) => sum + row.duration_minutes, 0);
-      const yearLabel = prefix.slice(0, 4) === day.slice(0, 4) ? '本年次数' : prefix.slice(0, 4) + ' 年次数';
-      metrics.push([period + '次数', rows.length], [yearLabel, journal.records.length],
-        [period + '小时', timed.length ? Number((minutes / 60).toFixed(2)) : '—']);
+      const year = prefix.slice(0, 4);
+      const currentYear = year === day.slice(0, 4);
+      metrics.push([period + '次数', rows.length],
+        [currentYear ? '本年次数' : year + ' 年次数', journal.records.length],
+        [period + '小时', tennisHours(rows)],
+        [currentYear ? '本年度小时' : year + ' 年小时', tennisHours(journal.records)]);
     } else {
       rows.sort((left, right) => left.check_date.localeCompare(right.check_date));
       const average = rows.reduce((sum, row) => sum + Number(row.weight_kg), 0) / rows.length;

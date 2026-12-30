@@ -194,6 +194,10 @@ nav button[aria-current] svg { background: var(--mint); width: 56px; height: 30p
 .metrics { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; color: var(--muted); font-size: 13px; }
 .metrics strong { font-size: clamp(19px, 5.7vw, 26px); color: var(--ink); }
 .metrics div + div { border-left: 1px solid var(--line); }
+.annual-hours { display: none; }
+[data-screen="tennis"] .annual-hours { display: block; }
+[data-screen="tennis"] .metrics { grid-template-columns: repeat(2, 1fr); row-gap: 16px; }
+[data-screen="tennis"] .metrics div:nth-child(3) { border-left: none; }
 #log-today { margin-top: 18px; min-height: 48px; }
 #storage-note { font-size: 13px; color: #855111; margin-top: 12px; }
 #entry { margin-bottom: 10px; }
