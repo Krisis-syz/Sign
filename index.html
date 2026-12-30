@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -127,6 +127,11 @@
         </div>
         <div class="row" id="trend-meta">
           <span id="trend-unit"></span>
+          <div id="trend-year" hidden>
+            <button id="prev-year" aria-label="上一年"><svg><use href="#next"/></svg></button>
+            <b id="year-label"></b>
+            <button id="next-year" aria-label="下一年"><svg><use href="#next"/></svg></button>
+          </div>
           <button id="filter-dates" aria-expanded="false" aria-controls="dates-form">日期筛选 ▾</button>
         </div>
         <form id="dates-form" hidden>
@@ -164,9 +169,9 @@
   </dialog>
   <div id="toast" role="status" hidden></div>
   <script src="js/supabase.min.js"></script>
-  <script src="js/api.js?v=4"></script>
+  <script src="js/api.js?v=5"></script>
   <script src="js/journal.js?v=4"></script>
-  <script src="js/trends.js?v=1"></script>
-  <script src="app.js?v=6"></script>
+  <script src="js/trends.js?v=2"></script>
+  <script src="app.js?v=7"></script>
 </body>
 </html>

@@ -42,6 +42,10 @@
 #periods button + button { border-left: 1px solid #ffffff75; }
 #periods [aria-pressed=true] { background: #e0faf5; color: #006a67; font-weight: bold; }
 #trend-meta { font-size: 13px; color: #edfffc; }
+#trend-year { display: flex; align-items: center; margin-right: -9px; font-size: 15px; font-variant-numeric: tabular-nums; }
+#trend-year button { width: 44px; height: 44px; }
+#trend-year button:disabled { opacity: .35; }
+#prev-year svg { transform: rotate(180deg); }
 #trend-period, #point, #share-status { color: #ecfffc; font-size: 12px; }
 #dates-form { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; margin-bottom: 12px; }
 #dates-form label { margin: 0; font-size: 13px; }

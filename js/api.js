@@ -59,20 +59,15 @@ async function signOut() {
 
 // ============ 打卡数据 ============
 const signApi = {
-  // 读取某月全部记录（month 为 0-11）
-  async getMonth(year, month) {
+  async getYear(year) {
     const sb = getSupabase();
     const user = await getCurrentUser();
     if (!user) throw new Error('未登录');
-    const mm = String(month + 1).padStart(2, '0');
-    const last = new Date(year, month + 1, 0).getDate();
-    const start = `${year}-${mm}-01`;
-    const end = `${year}-${mm}-${String(last).padStart(2, '0')}`;
     const { data, error } = await sb.from('sign_records')
       .select('check_date, first_at, second_at')
       .eq('user_id', user.id)
-      .gte('check_date', start)
-      .lte('check_date', end);
+      .gte('check_date', year + '-01-01')
+      .lte('check_date', year + '-12-31');
     if (error) throw error;
     return data || [];
   },

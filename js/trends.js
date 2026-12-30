@@ -7,7 +7,7 @@ function createTrendChart() {
   const from = find('from-date');
   const to = find('to-date');
   const choices = [...card.querySelectorAll('[data-range]')];
-  const title = { weight: '体重趋势', tennis: '每周打球场次', calendar: '每周补贴天数', fitness: '每周健身次数' };
+  const title = { weight: '体重趋势', tennis: '年度网球场次', calendar: '年度补贴天数', fitness: '年度健身次数' };
   const unit = { weight: 'kg', tennis: '场', calendar: '天', fitness: '次' };
   const dateKey = date => date.toISOString().slice(0, 10);
   const round = number => Math.round(number * 100) / 100;
@@ -40,6 +40,9 @@ function createTrendChart() {
     rows = data.slice().sort((left, right) => left.check_date.localeCompare(right.check_date));
     card.hidden = false;
     find('periods').hidden = find('filter-dates').hidden = page !== 'weight';
+    find('trend-year').hidden = page === 'weight';
+    find('year-label').textContent = month.slice(0, 4) + ' 年';
+    find('next-year').disabled = month.slice(0, 4) >= today.slice(0, 4);
     find('trend-heading').textContent = title[page];
     find('trend-unit').textContent = page === 'weight' ? '单位 · 千克' : '单位 · ' + unit[page];
     find('share-status').textContent = '';
@@ -48,12 +51,16 @@ function createTrendChart() {
   }
 
   function dateRange() {
+    if (page !== 'weight') {
+      const year = month.slice(0, 4);
+      return [year + '-01-01', year + '-12-31'];
+    }
     if (range === 'custom') return custom;
     if (range === 'all') return [rows[0]?.check_date || today, rows[rows.length - 1]?.check_date || today];
     if (range === 'month') {
       const [year, number] = month.split('-').map(Number);
       const end = dateKey(new Date(Date.UTC(year, number, 0)));
-      return [month + '-01', page === 'weight' && today.startsWith(month) ? today : end];
+      return [month + '-01', today.startsWith(month) ? today : end];
     }
     const days = range === 'one' ? 30 : 90;
     return [dateKey(new Date(Date.parse(today) - (days - 1) * dayMs)), today];
@@ -65,7 +72,8 @@ function createTrendChart() {
     const filtered = rows.filter(row => row.check_date >= start && row.check_date <= end);
     const weight = page === 'weight';
     const format = key => key.replaceAll('-', '.');
-    find('trend-period').textContent = format(start) + ' – ' + format(end);
+    find('trend-period').textContent = weight ? format(start) + ' – ' + format(end) :
+      month.slice(0, 4) + ' 年合计 ' + filtered.length + ' ' + unit[page];
     for (const button of choices) button.setAttribute('aria-pressed', String(button.dataset.range === range));
     if (weight) {
       points = filtered.map(row => ({ date: row.check_date, value: Number(row.weight_kg) }));
@@ -78,17 +86,8 @@ function createTrendChart() {
         ['最低', readings.length ? Math.min(...readings) : '—']
       ];
     } else {
-      const last = Number(end.slice(-2));
-      points = [];
-      for (let first = 1; first <= last; first += 7) {
-        const finalDay = Math.min(first + 6, last);
-        const count = filtered.filter(row => {
-          const number = Number(row.check_date.slice(-2));
-          return number >= first && number <= finalDay;
-        }).length;
-        const name = first === finalDay ? first + '日' : first + '–' + finalDay + '日';
-        points.push({ date: name, value: count });
-      }
+      points = Array.from({ length: 12 }, (_, index) => ({ date: (index + 1) + '月', value: 0 }));
+      for (const row of filtered) points[Number(row.check_date.slice(5, 7)) - 1].value++;
       stats = [];
     }
     const summary = find('trend-summary');
@@ -103,12 +102,13 @@ function createTrendChart() {
     }
     selection = -1;
     find('share-status').textContent = '';
-    find('point').textContent = weight && target ? '┄ 预期体重 ' + target + ' kg' : '';
+    find('point').textContent = weight ? (target ? '┄ 预期体重 ' + target + ' kg' : '') : '轻触月份查看记录数量';
     canvas.hidden = find('share-trend').disabled = !points.length;
     const empty = find('plot-empty');
     empty.hidden = !!points.length;
     empty.textContent = rows.length ? '所选日期暂无记录' : '记录第一次体重后，这里会显示趋势';
-    canvas.setAttribute('aria-label', title[page] + '，' + points.map(point => point.date + ' ' + point.value + unit[page]).join('，'));
+    canvas.setAttribute('aria-label', title[page] + '，' + find('trend-period').textContent + '，' +
+      points.map(point => point.date + ' ' + point.value + unit[page]).join('，'));
     draw();
   }
 
@@ -202,7 +202,7 @@ function createTrendChart() {
         context.roundRect(horizontal - size / 2, vertical, size, bottom - vertical, 5);
         context.fill();
         label(point.value, horizontal, vertical - 8);
-        label(point.date, horizontal, bottom + 16);
+        label(step < 29 ? index + 1 : point.date, horizontal, bottom + 16);
         return [horizontal, vertical];
       });
     }

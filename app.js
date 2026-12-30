@@ -16,7 +16,7 @@
   const sheet = byId('sheet');
   const tabs = document.querySelectorAll('[data-page]');
   const records = new Map();
-  const months = new Set();
+  const loadedYears = new Set();
   let fitness = null;
   let journal = null;
   let journals = {};
@@ -327,12 +327,12 @@
     renderDates();
     if (page === 'calendar') renderGoal();
     const prefix = keyOf(month).slice(0, 7);
-    const days = isFit ? [...fitness] : page === 'calendar' ? completedDays(prefix) : null;
+    const days = isFit ? [...fitness] : page === 'calendar' ? completedDays(prefix.slice(0, 5)) : null;
     const rows = days ? days.map(check_date => ({ check_date })) : journal.records;
     trend.show(page, rows, prefix, day, targetWeight());
   }
 
-  async function show(target, selected = monthStart()) {
+  async function show(target, selected = monthStart(), focusTrend = false) {
     if (busy) return;
     const version = ++request;
     trend.hide(target !== page);
@@ -345,7 +345,7 @@
       if (tab.dataset.page === page) tab.setAttribute('aria-current', 'page');
       else tab.removeAttribute('aria-current');
     });
-    window.scrollTo(0, 0);
+    if (!focusTrend) window.scrollTo(0, 0);
     if (!user) {
       byId('login').hidden = false;
       write('heading', '每日记录');
@@ -358,7 +358,7 @@
     write('subtitle', page === 'today' ? now.getFullYear() + '年 · ' + weekday : headings[page][1]);
     byId('boot').hidden = false;
     try {
-      const prefix = keyOf(month).slice(0, 7);
+      const year = month.getFullYear();
       if (isJournal()) {
         const data = await journalApi.load(page, user.id);
         if (version !== request) return;
@@ -369,13 +369,14 @@
           if (request !== version) return;
           fitness = new Set(keys);
         }
-      } else if (!months.has(prefix)) {
-        const rows = await signApi.getMonth(month.getFullYear(), month.getMonth());
+      } else if (!loadedYears.has(year)) {
+        const rows = await signApi.getYear(year);
         if (request !== version) return;
         rows.forEach(row => records.set(row.check_date, row));
-        months.add(prefix);
+        loadedYears.add(year);
       }
       render();
+      if (focusTrend) byId('trend').scrollIntoView({ block: 'center' });
       if (page === 'today') loadOverview(version);
     } catch (error) {
       if (request !== version) return;
@@ -523,6 +524,13 @@
   byId('prev').onclick = () => show(page, new Date(month.getFullYear(), month.getMonth() - 1, 1));
   byId('next-month').onclick = () => show(page, new Date(month.getFullYear(), month.getMonth() + 1, 1));
   byId('current').onclick = () => show(page);
+  function changeYear(offset) {
+    const selected = new Date(month.getFullYear() + offset, month.getMonth(), 1);
+    const current = monthStart();
+    show(page, offset > 0 && selected > current ? current : selected, true);
+  }
+  byId('prev-year').onclick = () => changeYear(-1);
+  byId('next-year').onclick = () => changeYear(1);
   byId('retry').onclick = () => show(page, month);
   byId('account').onclick = () => {
     if (busy) return;
@@ -534,7 +542,7 @@
         fitness = null;
         journal = null;
         journals = {};
-        months.clear();
+        loadedYears.clear();
         byId('auth').reset();
         setRegister(false);
       }, '已退出登录')]
