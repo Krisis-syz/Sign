@@ -17,13 +17,18 @@
 #overview { padding: 16px var(--pad); }
 #overview h2 { font-size: 17px; }
 #summary-month, #weighed-at, #recent svg, .activities small { color: var(--muted); font-size: 12px; }
-.activities { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); margin: 16px 0; }
+.activities { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); margin: 16px 0; }
 .activities button { flex-direction: column; gap: 3px; }
 .activities button + button { border-left: 1px solid var(--line); }
 .activities span { display: flex; align-items: center; gap: 5px; font-size: 14px; font-weight: 600; }
 .activities svg { width: 17px; height: 17px; color: var(--green); }
 .activities button:nth-child(2) svg { color: #ac6116; }
 .activities button:nth-child(3) svg { color: #00818c; }
+.activities button:nth-child(4) svg { color: #b54b2b; }
+@media (max-width: 374px) {
+  .activities { grid-template-columns: repeat(2, minmax(0,1fr)); row-gap: 14px; }
+  .activities button:nth-child(3) { border-left: 0; }
+}
 .activities strong { margin: 0; font-size: clamp(17px,5vw,22px); }
 #recent { width: 100%; display: block; padding: 12px 14px; background: #eaf7f1; border-radius: 16px; text-align: left; }
 #recent svg, #set-target svg { width: 15px; }
@@ -37,10 +42,10 @@
 #trend-heading { font-size: 18px; }
 #share-trend { width: 44px; margin-right: -9px; }
 #share-trend:disabled { visibility: hidden; }
-#periods { display: grid; grid-template-columns: repeat(4,1fr); border: 1px solid #ffffff91; border-radius: 11px; overflow: hidden; margin: 6px 0 4px; }
-#periods button { font-size: 14px; }
-#periods button + button { border-left: 1px solid #ffffff75; }
-#periods [aria-pressed=true] { background: #e0faf5; color: #006a67; font-weight: bold; }
+.segments { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border: 1px solid #ffffff91; border-radius: 11px; overflow: hidden; margin: 6px 0 4px; }
+.segments button { font-size: 14px; }
+.segments button + button { border-left: 1px solid #ffffff75; }
+.segments [aria-pressed=true] { background: #e0faf5; color: #006a67; font-weight: bold; }
 #trend-meta { font-size: 13px; color: #edfffc; }
 #trend-year { display: flex; align-items: center; margin-right: -9px; font-size: 15px; font-variant-numeric: tabular-nums; }
 #trend-year button { width: 44px; height: 44px; }
@@ -216,15 +221,15 @@ nav button { flex: 1; flex-direction: column; gap: 3px; min-height: 51px; color:
 nav svg { width: 25px; height: 25px; }
 nav button[aria-current] { color: var(--green); font-weight: 700; }
 nav button[aria-current] svg { background: var(--mint); width: 56px; height: 30px; border-radius: 24px; padding: 3px; }
-:is([data-screen="calendar"], [data-screen="fitness"], [data-screen="tennis"], [data-screen="weight"]) header {
+:is([data-screen="calendar"], [data-screen="fitness"], [data-screen="tennis"], [data-screen="cooking"], [data-screen="weight"]) header {
   height: calc(152px + var(--top));
   background-position: right bottom;
   background-repeat: no-repeat;
   background-image: linear-gradient(90deg,#bee5f6 3%,transparent 62%), url(landscape.svg);
   background-size: min(55%, 230px) 124px, min(55%, 230px) auto;
 }
-:is([data-screen="calendar"], [data-screen="fitness"], [data-screen="tennis"], [data-screen="weight"]) #subtitle { display: none; }
-:is([data-screen="calendar"], [data-screen="fitness"], [data-screen="tennis"], [data-screen="weight"]) h1 { font-size: 24px; }
+:is([data-screen="calendar"], [data-screen="fitness"], [data-screen="tennis"], [data-screen="cooking"], [data-screen="weight"]) #subtitle { display: none; }
+:is([data-screen="calendar"], [data-screen="fitness"], [data-screen="tennis"], [data-screen="cooking"], [data-screen="weight"]) h1 { font-size: 24px; }
 #dates { padding: 12px clamp(10px, 3.8vw, 20px) 15px; }
 .month { margin: 0 0 10px 5px; }
 .month h2 { font-size: 18px; margin-right: auto; }
@@ -250,7 +255,8 @@ nav button[aria-current] svg { background: var(--mint); width: 56px; height: 30p
 .metrics div + div { border-left: 1px solid var(--line); }
 .annual-hours { display: none; }
 [data-screen="tennis"] .annual-hours { display: block; }
-[data-screen="tennis"] .metrics { grid-template-columns: repeat(2, 1fr); row-gap: 16px; }
+:is([data-screen="tennis"], [data-screen="cooking"]) .metrics { grid-template-columns: repeat(2, 1fr); row-gap: 16px; }
+[data-screen="cooking"] .metrics div:nth-child(n+3) { display: none; }
 [data-screen="tennis"] .metrics div:nth-child(3) { border-left: none; }
 #log-today { margin-top: 18px; min-height: 48px; }
 #storage-note { font-size: 13px; color: #855111; margin-top: 12px; }
@@ -262,8 +268,8 @@ nav button[aria-current] svg { background: var(--mint); width: 56px; height: 30p
 #grid small { font-size: 11px; font-weight: 600; margin-top: 3px; }
 #grid .measurement:not([aria-current]) span { background: var(--mint); }
 #grid .measurement[aria-current] span { background: var(--green); color: white; }
-[data-screen="weight"] #grid button { min-height: 49px; }
-[data-screen="weight"] .legend span:nth-child(2)::before { background: var(--mint); border: 1px solid var(--green); }
+:is([data-screen="weight"], [data-screen="cooking"]) #grid button { min-height: 49px; }
+:is([data-screen="weight"], [data-screen="cooking"]) .legend span:nth-child(2)::before { background: var(--mint); border: 1px solid var(--green); }
 nav button { min-width: 0; }
 nav button[aria-current] svg { max-width: 95%; }
 #retry { display: block; margin: 8px auto 0; }

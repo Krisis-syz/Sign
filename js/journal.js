@@ -1,5 +1,6 @@
 const journalApi = (() => {
-  const table = { tennis: 'tennis_records', weight: 'weight_records' };
+  const table = { tennis: 'tennis_records', weight: 'weight_records', cooking: 'cooking_records' };
+  const fields = { tennis: 'duration_minutes', weight: 'weight_kg', cooking: 'cook_count' };
   const localKey = (page, userId) => 'daily-records:' + page + ':' + userId;
 
   async function load(page, userId) {
@@ -20,7 +21,7 @@ const journalApi = (() => {
     }
     for (let offset = 0; ; offset += batch) {
       let query = getSupabase().from(table[page])
-        .select(tennis ? 'id,check_date,duration_minutes' : 'check_date,weight_kg')
+        .select((tennis ? 'id,' : '') + 'check_date,' + fields[page])
         .eq('user_id', userId)
         .order('check_date');
       if (tennis) query = query.order('id');
@@ -38,7 +39,7 @@ const journalApi = (() => {
 
   async function change(page, userId, local, key, value, existing, remove = false) {
     const tennis = page === 'tennis';
-    const field = tennis ? 'duration_minutes' : 'weight_kg';
+    const field = fields[page];
     const row = { user_id: userId, check_date: key, [field]: value };
     if (tennis) row.id = existing?.id || crypto.randomUUID();
     const matches = item => tennis ? item.id === row.id : item.check_date === key;

@@ -7,8 +7,10 @@ function createTrendChart() {
   const from = find('from-date');
   const to = find('to-date');
   const choices = [...card.querySelectorAll('[data-range]')];
-  const title = { weight: '体重趋势', tennis: '年度网球场次', calendar: '年度补贴天数', fitness: '年度健身次数' };
-  const unit = { weight: 'kg', tennis: '场', calendar: '天', fitness: '次' };
+  const titles = { weight: '体重趋势', tennis: '年度网球场次', calendar: '年度补贴天数', fitness: '年度健身次数', cooking: '年度做饭次数' };
+  const units = { weight: 'kg', tennis: '场', calendar: '天', fitness: '次', cooking: '次' };
+  let title, unit;
+  let countDays = false;
   const dateKey = date => date.toISOString().slice(0, 10);
   const round = number => Math.round(number * 100) / 100;
   const dayMs = 86400000;
@@ -43,8 +45,7 @@ function createTrendChart() {
     find('trend-year').hidden = page === 'weight';
     find('year-label').textContent = month.slice(0, 4) + ' 年';
     find('next-year').disabled = month.slice(0, 4) >= today.slice(0, 4);
-    find('trend-heading').textContent = title[page];
-    find('trend-unit').textContent = page === 'weight' ? '单位 · 千克' : '单位 · ' + unit[page];
+    find('cook-metrics').hidden = page !== 'cooking';
     find('share-status').textContent = '';
     from.max = to.max = today;
     refresh();
@@ -67,15 +68,21 @@ function createTrendChart() {
   }
 
   function refresh() {
+    const cooking = page === 'cooking';
+    title = cooking && countDays ? '年度做饭天数' : titles[page];
+    unit = cooking && countDays ? '天' : units[page];
+    find('trend-heading').textContent = title;
+    find('trend-unit').textContent = page === 'weight' ? '单位 · 千克' : '单位 · ' + unit;
+    find('cook-times').setAttribute('aria-pressed', String(!countDays));
+    find('cook-days').setAttribute('aria-pressed', String(countDays));
     const [start, end] = dateRange();
     bounds = [Date.parse(start), Date.parse(end)];
     const filtered = rows.filter(row => row.check_date >= start && row.check_date <= end);
     const weight = page === 'weight';
     const format = key => key.replaceAll('-', '.');
-    find('trend-period').textContent = weight ? format(start) + ' – ' + format(end) :
-      month.slice(0, 4) + ' 年合计 ' + filtered.length + ' ' + unit[page];
     for (const button of choices) button.setAttribute('aria-pressed', String(button.dataset.range === range));
     if (weight) {
+      find('trend-period').textContent = format(start) + ' – ' + format(end);
       points = filtered.map(row => ({ date: row.check_date, value: Number(row.weight_kg) }));
       const readings = points.map(point => point.value);
       const change = round(readings[readings.length - 1] - readings[0]);
@@ -87,7 +94,12 @@ function createTrendChart() {
       ];
     } else {
       points = Array.from({ length: 12 }, (_, index) => ({ date: (index + 1) + '月', value: 0 }));
-      for (const row of filtered) points[Number(row.check_date.slice(5, 7)) - 1].value++;
+      for (const row of filtered) {
+        const point = points[Number(row.check_date.slice(5, 7)) - 1];
+        point.value += cooking && !countDays ? row.cook_count : 1;
+      }
+      const total = points.reduce((sum, point) => sum + point.value, 0);
+      find('trend-period').textContent = month.slice(0, 4) + ' 年合计 ' + total + ' ' + unit;
       stats = [];
     }
     const summary = find('trend-summary');
@@ -107,8 +119,8 @@ function createTrendChart() {
     const empty = find('plot-empty');
     empty.hidden = !!points.length;
     empty.textContent = rows.length ? '所选日期暂无记录' : '记录第一次体重后，这里会显示趋势';
-    canvas.setAttribute('aria-label', title[page] + '，' + find('trend-period').textContent + '，' +
-      points.map(point => point.date + ' ' + point.value + unit[page]).join('，'));
+    canvas.setAttribute('aria-label', title + '，' + find('trend-period').textContent + '，' +
+      points.map(point => point.date + ' ' + point.value + unit).join('，'));
     draw();
   }
 
@@ -201,7 +213,7 @@ function createTrendChart() {
         context.beginPath();
         context.roundRect(horizontal - size / 2, vertical, size, bottom - vertical, 5);
         context.fill();
-        label(point.value, horizontal, vertical - 8);
+        if (context.measureText(String(point.value)).width < step - 1) label(point.value, horizontal, vertical - 8);
         label(step < 29 ? index + 1 : point.date, horizontal, bottom + 16);
         return [horizontal, vertical];
       });
@@ -219,6 +231,8 @@ function createTrendChart() {
     }
   }
 
+  find('cook-times').onclick = () => { countDays = false; refresh(); };
+  find('cook-days').onclick = () => { countDays = true; refresh(); };
   choices.forEach(button => {
     button.onclick = () => {
       range = button.dataset.range;
@@ -244,7 +258,7 @@ function createTrendChart() {
     selection = positions.reduce((best, current, index) =>
       Math.abs(current[0] - horizontal) < Math.abs(positions[best][0] - horizontal) ? index : best, 0);
     const point = points[selection];
-    find('point').textContent = point.date + '　' + point.value + ' ' + unit[page] +
+    find('point').textContent = point.date + '　' + point.value + ' ' + unit +
       (target ? '　预期 ' + target + ' kg' : '');
     draw();
   }
@@ -261,7 +275,7 @@ function createTrendChart() {
     context.fillRect(0, 0, picture.width, picture.height);
     context.fillStyle = 'white';
     context.font = 'bold 46px sans-serif';
-    context.fillText(title[page] + ' · ' + unit[page], 60, 80);
+    context.fillText(title + ' · ' + unit, 60, 80);
     context.font = '32px sans-serif';
     context.fillText(find('trend-period').textContent + (target ? '   预期 ' + target + ' kg' : ''), 60, 148);
     context.drawImage(canvas, 60, 196, 960, picture.height - 270 - (stats.length ? 125 : 0));
@@ -273,7 +287,7 @@ function createTrendChart() {
     try {
       const blob = await new Promise(resolve => picture.toBlob(resolve));
       if (!blob) throw new Error();
-      const file = new File([blob], title[page] + '.png', { type: 'image/png' });
+      const file = new File([blob], title + '.png', { type: 'image/png' });
       if (navigator.canShare?.({ files: [file] })) {
         await navigator.share({ files: [file] });
       } else {
